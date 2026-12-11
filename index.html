@@ -39,6 +39,7 @@ button.s{background:transparent;color:var(--ac)}
 select,label{font:inherit}
 select{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}
 .hide{display:none}
+button.lk{background:none;border:0;color:var(--mut);font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer;padding:6px}
 </style>
 </head>
 <body>
@@ -61,7 +62,8 @@ select{background:var(--card);color:var(--fg);border:1px solid var(--line);borde
 <div class="q" id="qt"></div>
 <div id="ops"></div>
 <div class="fb" id="fb" aria-live="polite"></div>
-<div class="row"><button class="p" id="nx" disabled>Келесі</button><button class="s" id="fin">Аяқтау</button></div>
+<div class="row"><button class="p" id="nx" disabled style="flex:1;font-size:1.05rem;padding:13px 16px">Келесі →</button></div>
+<div style="margin-top:22px;text-align:center"><button class="lk" id="fin">Куизді ертерек аяқтау</button></div>
 </div>
 
 <div id="end" class="card hide">
@@ -88,7 +90,7 @@ function show(){
   $("qt").textContent=(q.n)+". "+q.q;
   $("fb").textContent="";$("fb").className="fb";
   $("nx").disabled=true;
-  $("nx").textContent=i===set.length-1?"Нәтижені көру":"Келесі";
+  $("nx").textContent=i===set.length-1?"Нәтижені көру":"Келесі →";resetFin();
   const box=$("ops");box.innerHTML="";
   q.o.forEach((t,k)=>{
     const b=document.createElement("button");b.className="opt";
@@ -106,6 +108,7 @@ function pick(k,btn){
   else{btn.classList.add("no");miss.push({q,k});$("fb").textContent="Қате. Дұрыс жауап: "+L[q.a]+")";$("fb").className="fb no"}
   $("sc").textContent="Дұрыс: "+score;
   $("nx").disabled=false;
+  $("nx").scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 function finish(){
   $("play").classList.add("hide");$("end").classList.remove("hide");
@@ -130,7 +133,12 @@ $("go").onclick=()=>{
   start(items.slice(0,+$("cnt").value));
 };
 $("nx").onclick=()=>{if(i<set.length-1){i++;show()}else finish()};
-$("fin").onclick=()=>finish();
+let ft=null;
+function resetFin(){clearTimeout(ft);$("fin").textContent="Куизді ертерек аяқтау"}
+$("fin").onclick=()=>{
+  if($("fin").textContent.startsWith("Куизді")){$("fin").textContent="Шынымен аяқтайсыз ба? Қайта басыңыз";ft=setTimeout(resetFin,4000)}
+  else{resetFin();finish()}
+};
 $("again").onclick=()=>{$("end").classList.add("hide");$("start").classList.remove("hide")};
 $("wrong").onclick=()=>start(shuffle(miss.map(m=>m.q)));
 </script>
